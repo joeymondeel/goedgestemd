@@ -21,14 +21,27 @@
 
 <body>
   <div class="bg-decor" aria-hidden="true">
-    <span class="ripple ripple-1"></span>
-    <span class="ripple ripple-2"></span>
-    <span class="ripple ripple-3"></span>
+    <span class="mist mist-1"></span>
+    <span class="mist mist-2"></span>
+    <span class="mist mist-3"></span>
+    <svg class="wave-lines" viewBox="0 0 400 844" preserveAspectRatio="none">
+      <path class="wave wave-1" d="M-40 280 C 80 230, 170 330, 290 270 C 360 235, 410 265, 450 250" />
+      <path class="wave wave-2" d="M-40 430 C 90 480, 210 370, 320 425 C 380 455, 420 420, 450 435" />
+      <path class="wave wave-3" d="M-40 600 C 100 560, 220 650, 340 585 C 390 560, 425 580, 450 570" />
+    </svg>
   </div>
 
   <main class="app">
-    <header class="header">
+    <header class="top-bar">
       <h1>GoedGestemd</h1>
+      <nav id="stringsGrid" class="strings-grid" aria-label="Snaren kiezen">
+        <button type="button" class="string-btn" data-midi="40" aria-pressed="false">E2</button>
+        <button type="button" class="string-btn" data-midi="45" aria-pressed="false">A2</button>
+        <button type="button" class="string-btn" data-midi="50" aria-pressed="false">D3</button>
+        <button type="button" class="string-btn" data-midi="55" aria-pressed="false">G3</button>
+        <button type="button" class="string-btn" data-midi="59" aria-pressed="false">B3</button>
+        <button type="button" class="string-btn" data-midi="64" aria-pressed="false">E4</button>
+      </nav>
     </header>
 
     <section class="tuner" aria-live="polite">
@@ -67,17 +80,7 @@
     </section>
 
     <footer class="controls">
-      <nav id="stringsGrid" class="strings-grid" aria-label="Snaren kiezen">
-        <button type="button" class="string-btn" data-midi="40" aria-pressed="false">E2</button>
-        <button type="button" class="string-btn" data-midi="45" aria-pressed="false">A2</button>
-        <button type="button" class="string-btn" data-midi="50" aria-pressed="false">D3</button>
-        <button type="button" class="string-btn" data-midi="55" aria-pressed="false">G3</button>
-        <button type="button" class="string-btn" data-midi="59" aria-pressed="false">B3</button>
-        <button type="button" class="string-btn" data-midi="64" aria-pressed="false">E4</button>
-      </nav>
-
       <div id="errorBox" class="error-box" hidden></div>
-
       <button id="toggleBtn" type="button" class="primary-btn">Start stemmen</button>
     </footer>
   </main>

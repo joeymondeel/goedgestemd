@@ -1,6 +1,6 @@
 # GoedGestemd — Stijl
 
-Rustige, lichte stijl rond een zacht salie/papier-palet met subtiele akoestische ringen op de achtergrond en duidelijke feedback als een snaar zuiver staat.
+Lichte, zweverige stijl rond zacht salie (`#CCDAD1` / `#9CAEA9`) met langzaam drijvende kleurwolken en subtiele akoestische golflijnen.
 
 ## Kleuren
 | Rol | Kleur | Hex |
@@ -10,4 +10,4 @@ Rustige, lichte stijl rond een zacht salie/papier-palet met subtiele akoestische
 | Lijnen & schaal | Grey Olive | `#788585` |
 | Secundaire tekst | Dim Grey | `#6F6866` |
 | Hoofdtekst | Deep Mocha | `#38302E` |
-| Actief / Zuiver & CTA | Eucalyptus | `#4B7867` |
+| Zuiver-accent | Eucalyptus | `#4C7766` |
