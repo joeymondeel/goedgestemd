@@ -6,13 +6,12 @@
   const BUFFER_SIZE = 4096;
   const IN_TUNE_CENTS = 5;
   const HOLD_MS = 1100;
+  const CHIME_HOLD_MS = 220;
+  const CHIME_COOLDOWN_MS = 1400;
 
   const tunerEl = document.querySelector('.tuner');
-  const modePill = document.getElementById('modePill');
-  const modeBadge = document.getElementById('modeBadge');
   const noteNameEl = document.getElementById('noteName');
   const noteOctaveEl = document.getElementById('noteOctave');
-  const statusTextEl = document.getElementById('statusText');
   const meterNeedle = document.getElementById('meterNeedle');
   const freqTextEl = document.getElementById('freqText');
   const centsTextEl = document.getElementById('centsText');
@@ -34,6 +33,10 @@
   let smoothedFreq = null;
   let lastDetectedAt = 0;
 
+  let inTuneSince = 0;
+  let chimePlayedForMidi = null;
+  let lastChimeAt = 0;
+
   function showError(message) {
     errorBox.textContent = message;
     errorBox.hidden = false;
@@ -42,6 +45,30 @@
   function clearError() {
     errorBox.hidden = true;
     errorBox.textContent = '';
+  }
+
+  function playInTuneChime() {
+    if (!audioContext || audioContext.state !== 'running') return;
+    const now = audioContext.currentTime;
+
+    // Korte, heldere beltoon boven de gitaarfrequenties (1046 & 1568 Hz) zodat detectie niet stoort
+    [1046.5, 1568.0].forEach((freq, idx) => {
+      const osc = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const start = now + idx * 0.055;
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.1 : 0.07, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.38);
+
+      osc.connect(gain);
+      gain.connect(audioContext.destination);
+      osc.start(start);
+      osc.stop(start + 0.4);
+    });
   }
 
   function updateStringButtons(detectedMidi) {
@@ -55,20 +82,21 @@
     });
   }
 
-  function resetDisplay(message) {
+  function resetDisplay() {
+    document.body.classList.remove('in-tune');
     tunerEl.classList.remove('stale');
     noteNameEl.textContent = '—';
     noteOctaveEl.textContent = '';
-    statusTextEl.textContent = message;
-    statusTextEl.className = 'status-pill';
     meterNeedle.classList.remove('visible', 'in-tune');
     meterNeedle.style.left = '50%';
     freqTextEl.textContent = '— Hz';
     centsTextEl.textContent = '— ct';
+    inTuneSince = 0;
+    chimePlayedForMidi = null;
     updateStringButtons(null);
   }
 
-  function renderPitch(freq) {
+  function renderPitch(freq, now) {
     const info = lockedString
       ? {
           name: lockedString.name,
@@ -81,6 +109,7 @@
     const roundedCents = Math.round(info.cents);
     const clampedCents = Math.max(-50, Math.min(50, info.cents));
     const percent = 50 + clampedCents;
+    const isInTune = Math.abs(info.cents) <= IN_TUNE_CENTS;
 
     noteNameEl.textContent = info.name;
     noteOctaveEl.textContent = String(info.octave);
@@ -89,20 +118,28 @@
 
     meterNeedle.style.left = percent.toFixed(1) + '%';
     meterNeedle.classList.add('visible');
+    meterNeedle.classList.toggle('in-tune', isInTune);
     tunerEl.classList.remove('stale');
+    document.body.classList.toggle('in-tune', isInTune);
 
-    if (Math.abs(info.cents) <= IN_TUNE_CENTS) {
-      statusTextEl.textContent = 'Zuiver!';
-      statusTextEl.className = 'status-pill in-tune';
-      meterNeedle.classList.add('in-tune');
-    } else if (info.cents < 0) {
-      statusTextEl.textContent = info.cents < -25 ? 'Veel te laag — strakker' : 'Te laag — strakker';
-      statusTextEl.className = 'status-pill flat';
-      meterNeedle.classList.remove('in-tune');
+    if (isInTune) {
+      if (!inTuneSince) {
+        inTuneSince = now;
+      }
+      if (
+        chimePlayedForMidi !== info.midi &&
+        now - inTuneSince >= CHIME_HOLD_MS &&
+        now - lastChimeAt >= CHIME_COOLDOWN_MS
+      ) {
+        playInTuneChime();
+        chimePlayedForMidi = info.midi;
+        lastChimeAt = now;
+      }
     } else {
-      statusTextEl.textContent = info.cents > 25 ? 'Veel te hoog — losser' : 'Te hoog — losser';
-      statusTextEl.className = 'status-pill sharp';
-      meterNeedle.classList.remove('in-tune');
+      inTuneSince = 0;
+      if (Math.abs(info.cents) > IN_TUNE_CENTS + 4) {
+        chimePlayedForMidi = null;
+      }
     }
 
     updateStringButtons(info.midi);
@@ -124,16 +161,17 @@
     if (result && result.freq) {
       if (smoothedFreq === null || Math.abs(Math.log2(result.freq / smoothedFreq)) > 0.06) {
         smoothedFreq = result.freq;
+        inTuneSince = 0;
       } else {
         smoothedFreq = smoothedFreq * 0.72 + result.freq * 0.28;
       }
       lastDetectedAt = now;
-      renderPitch(smoothedFreq);
+      renderPitch(smoothedFreq, now);
     } else if (smoothedFreq !== null) {
       const elapsed = now - lastDetectedAt;
       if (elapsed > HOLD_MS) {
         smoothedFreq = null;
-        resetDisplay('Sla een snaar aan...');
+        resetDisplay();
       } else if (elapsed > 350) {
         tunerEl.classList.add('stale');
       }
@@ -200,7 +238,7 @@
 
       toggleBtn.textContent = 'Stoppen';
       toggleBtn.classList.add('listening');
-      resetDisplay('Sla een snaar aan...');
+      resetDisplay();
       requestWakeLock();
       tick();
     } catch (err) {
@@ -236,7 +274,7 @@
     releaseWakeLock();
     toggleBtn.textContent = 'Start stemmen';
     toggleBtn.classList.remove('listening');
-    resetDisplay('Tik op Start om te stemmen');
+    resetDisplay();
   }
 
   toggleBtn.addEventListener('click', () => {
@@ -252,15 +290,11 @@
       const midi = Number(btn.dataset.midi);
       if (lockedString && lockedString.midi === midi) {
         lockedString = null;
-        modeBadge.textContent = 'Automatisch';
-        modePill.classList.remove('locked');
       } else {
         lockedString = STANDARD_STRINGS.find((s) => s.midi === midi) || null;
-        if (lockedString) {
-          modeBadge.textContent = 'Doel: ' + lockedString.label;
-          modePill.classList.add('locked');
-        }
       }
+      inTuneSince = 0;
+      chimePlayedForMidi = null;
       updateStringButtons(null);
     });
   });

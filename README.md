@@ -1,8 +1,39 @@
 # GoedGestemd
 
-Minimalistische, offline gitaarstemmer (PWA) voor iPhone via GitHub Pages. Zie [DESIGN.md](./DESIGN.md).
+Een simpele, gratis gitaarstemmer die gewoon werkt — zonder reclame, abonnementen of gezeur.
 
-## GitHub Pages
-1. Push naar GitHub (`main` branch).
-2. **Settings → Pages** → Source: `Deploy from a branch`, `main`, `/ (root)`.
-3. Open op iPhone in Safari → **Deel → Zet op beginscherm**.
+## Waarom dit bestaat
+Ik was er helemaal klaar mee dat bijna elke gitaarstemmer-app in de App Store tegenwoordig vol zit met betaalmuren, pro-abonnementen of schreeuwerige advertenties, alleen maar om zes snaren te stemmen. En om zelf een iPhone-app te sideloaden moet je ofwel jaarlijks betalen voor een Apple Developer-account, of elke 7 dagen opnieuw bouwen.
+
+Dus heb ik als hobbyproject **GoedGestemd** gemaakt: een rustige, lichte web-app die je gratis via Safari gebruikt (of op je beginscherm zet als app) en die daarna zelfs offline werkt.
+
+---
+
+## Direct gebruiken
+Open deze link op je telefoon of laptop:
+
+**👉 [joeymondeel.github.io/goedgestemd](https://joeymondeel.github.io/goedgestemd/)**
+
+### Op je iPhone zetten (aanrader)
+1. Open [joeymondeel.github.io/goedgestemd](https://joeymondeel.github.io/goedgestemd/) in **Safari**.
+2. Tik onderin op het **Deel-icoon** → **Zet op beginscherm**.
+3. Open de app vanaf je beginscherm en tik op **Start stemmen** (geef één keer toegang tot de microfoon).
+
+### Hoe werkt het?
+- **Automatisch:** Sla een snaar aan; de stemmer herkent zelf welke noot je speelt.
+- **Snaar vastzetten:** Tik op `E2`, `A2`, `D3`, `G3`, `B3` of `E4` om op één specifieke snaar te focussen. Nogmaals tikken gaat weer terug naar automatisch.
+- **Audio-feedback:** Zodra je snaar zuiver staat, kleurt de wijzer groen en hoor je een subtiel belletje.
+
+---
+
+## Zelf hosten / Forken
+Wil je je eigen versie aanpassen of op je eigen GitHub-account zetten?
+
+1. Klik rechtsboven op **Fork** om de repository naar jouw GitHub te kopiëren.
+2. Ga in jouw fork naar **Settings → Pages**.
+3. Kies bij **Source**: `Deploy from a branch`, selecteer `main` en `/ (root)` en klik op **Save**.
+4. Na ongeveer een minuut staat jouw eigen stemmer live op `https://<jouw-gebruikersnaam>.github.io/goedgestemd/`.
+
+---
+
+*Gratis gitaarstemmer · Guitar tuner iPhone zonder reclame · Standard tuning (EADGBE) · Werkt offline*

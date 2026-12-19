@@ -1,9 +1,13 @@
 :root {
   --ash: #CCDAD1;
+  --ash-light: #DCE7E0;
   --sage: #9CAEA9;
   --olive: #788585;
   --dim: #6F6866;
   --mocha: #38302E;
+  --eucalyptus: #4B7867;
+  --eucalyptus-hover: #3F6859;
+  --surface-soft: rgba(255, 255, 255, 0.34);
 }
 
 * {
@@ -16,15 +20,70 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--ash);
+  background:
+    radial-gradient(circle at 18% 14%, rgba(236, 244, 239, 0.65) 0%, transparent 48%),
+    radial-gradient(circle at 86% 78%, rgba(156, 174, 169, 0.42) 0%, transparent 52%),
+    var(--ash);
   color: var(--mocha);
   font-family: "Avenir Next", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   user-select: none;
   -webkit-user-select: none;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Subtiele akoestische ringen op de achtergrond */
+.bg-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 999px;
+  border: 1.5px solid rgba(156, 174, 169, 0.36);
+  transform: translateY(-6%);
+  transition: transform 0.35s ease-out, border-color 0.25s ease;
+}
+
+.ripple-1 {
+  width: 280px;
+  height: 280px;
+  border-color: rgba(156, 174, 169, 0.18);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, transparent 72%);
+}
+
+.ripple-2 {
+  width: 350px;
+  height: 350px;
+  border-style: dashed;
+  border-color: rgba(120, 133, 133, 0.2);
+}
+
+.ripple-3 {
+  width: 520px;
+  height: 520px;
+  border-color: rgba(156, 174, 169, 0.26);
+}
+
+body.in-tune .ripple-1 {
+  transform: translateY(-6%) scale(1.08);
+  border-color: rgba(75, 120, 103, 0.38);
+}
+
+body.in-tune .ripple-2 {
+  transform: translateY(-6%) scale(1.04);
+  border-color: rgba(75, 120, 103, 0.25);
 }
 
 .app {
+  position: relative;
+  z-index: 1;
   min-height: 100dvh;
   max-width: 390px;
   margin: 0 auto;
@@ -37,37 +96,15 @@ body {
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 4px 0 12px;
+  justify-content: center;
+  padding: 6px 0 12px;
 }
 
 .header h1 {
   margin: 0;
-  font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.mode-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.82rem;
+  font-size: 1.3rem;
   font-weight: 600;
-}
-
-.mode-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--sage);
-  border: 1px solid var(--dim);
-  transition: background-color 0.12s ease;
-}
-
-.mode-indicator.locked .mode-dot {
-  background: var(--mocha);
-  border-color: var(--mocha);
+  letter-spacing: -0.02em;
 }
 
 .tuner {
@@ -76,7 +113,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: 22px;
   padding: 20px 0;
   transition: opacity 0.18s ease;
 }
@@ -85,47 +122,29 @@ body {
   opacity: 0.52;
 }
 
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 16px;
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--dim);
-  border: 1px solid var(--olive);
-  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
-}
-
-.status-pill.in-tune {
-  background: var(--sage);
-  border-color: var(--sage);
-  color: var(--mocha);
-}
-
-.status-pill.flat,
-.status-pill.sharp {
-  color: var(--mocha);
-  border-color: var(--dim);
-}
-
 .note-display {
-  min-height: 88px;
+  min-height: 92px;
   display: flex;
   align-items: baseline;
   justify-content: center;
-  font-size: 5rem;
-  font-weight: 500;
+  font-size: 5.4rem;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+body.in-tune .note-display {
+  color: var(--eucalyptus);
+  transform: scale(1.04);
 }
 
 .note-octave {
-  font-size: 2.75rem;
+  font-size: 2.8rem;
   font-weight: 500;
-  margin-left: 2px;
+  margin-left: 3px;
+  opacity: 0.78;
 }
 
 .readout-row {
@@ -135,6 +154,7 @@ body {
   font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.94rem;
   font-weight: 500;
+  color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
 
@@ -162,8 +182,9 @@ body {
 
 .meter-axis {
   width: 100%;
-  height: 1px;
-  background: var(--olive);
+  height: 1.5px;
+  background: rgba(120, 133, 133, 0.65);
+  border-radius: 999px;
 }
 
 .meter-ticks {
@@ -178,7 +199,7 @@ body {
 .tick {
   width: 1px;
   height: 8px;
-  background: var(--olive);
+  background: rgba(120, 133, 133, 0.75);
 }
 
 .tick.tall {
@@ -186,22 +207,24 @@ body {
 }
 
 .tick.center {
-  width: 1.5px;
-  height: 20px;
+  width: 2px;
+  height: 22px;
+  border-radius: 2px;
   background: var(--mocha);
 }
 
 .meter-needle {
   position: absolute;
   left: 50%;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 999px;
   background: var(--mocha);
-  border: 2px solid var(--sage);
+  border: 2.5px solid var(--ash-light);
+  box-shadow: 0 2px 6px rgba(56, 48, 46, 0.2);
   transform: translateX(-50%);
   opacity: 0;
-  transition: left 0.1s ease-out, opacity 0.12s ease, transform 0.12s ease;
+  transition: left 0.1s ease-out, opacity 0.12s ease, transform 0.15s ease, background-color 0.15s ease;
 }
 
 .meter-needle.visible {
@@ -209,7 +232,10 @@ body {
 }
 
 .meter-needle.in-tune {
-  transform: translateX(-50%) scale(1.2);
+  background: var(--eucalyptus);
+  border-color: #F4F8F5;
+  transform: translateX(-50%) scale(1.25);
+  box-shadow: 0 0 0 5px rgba(75, 120, 103, 0.22);
 }
 
 .meter-labels {
@@ -217,17 +243,19 @@ body {
   justify-content: space-between;
   font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
+  color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
 
 .meter-labels .zero {
   font-weight: 600;
+  color: var(--mocha);
 }
 
 .controls {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   padding-top: 12px;
 }
 
@@ -239,17 +267,17 @@ body {
 
 .string-btn {
   appearance: none;
-  background: var(--ash);
-  border: 1px solid var(--olive);
-  border-radius: 8px;
-  padding: 10px 12px;
+  background: var(--surface-soft);
+  border: 1px solid rgba(120, 133, 133, 0.45);
+  border-radius: 12px;
+  padding: 11px 12px;
   color: var(--mocha);
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: background-color 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.08s ease;
 }
 
 .string-btn:active {
@@ -257,21 +285,22 @@ body {
 }
 
 .string-btn.detected {
-  background: rgba(156, 174, 169, 0.55);
-  border-color: var(--dim);
+  background: rgba(156, 174, 169, 0.52);
+  border-color: var(--olive);
 }
 
 .string-btn.locked {
-  background: var(--sage);
-  border-color: var(--mocha);
+  background: var(--eucalyptus);
+  border-color: var(--eucalyptus);
+  color: #F4F8F5;
 }
 
 .error-box {
-  border: 1px solid var(--dim);
-  background: rgba(156, 174, 169, 0.35);
+  border: 1px solid rgba(111, 104, 102, 0.45);
+  background: rgba(255, 255, 255, 0.45);
   color: var(--mocha);
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 12px;
   font-size: 0.84rem;
   line-height: 1.4;
 }
@@ -279,24 +308,30 @@ body {
 .primary-btn {
   width: 100%;
   appearance: none;
-  border: 1px solid var(--mocha);
+  border: 1px solid rgba(75, 120, 103, 0.25);
   border-radius: 999px;
   padding: 15px 24px;
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   font-weight: 600;
-  color: var(--ash);
-  background: var(--mocha);
+  color: #F4F8F5;
+  background: linear-gradient(180deg, #578775 0%, var(--eucalyptus) 100%);
+  box-shadow: 0 6px 18px rgba(75, 120, 103, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.25);
   cursor: pointer;
-  transition: opacity 0.1s ease, background-color 0.1s ease, color 0.1s ease, transform 0.08s ease;
+  transition: background 0.12s ease, box-shadow 0.12s ease, color 0.12s ease, transform 0.08s ease;
+}
+
+.primary-btn:hover {
+  background: linear-gradient(180deg, var(--eucalyptus) 0%, var(--eucalyptus-hover) 100%);
 }
 
 .primary-btn:active {
-  transform: scale(0.99);
+  transform: scale(0.985);
 }
 
 .primary-btn.listening {
-  background: var(--sage);
-  border-color: var(--mocha);
+  background: var(--surface-soft);
+  border-color: rgba(120, 133, 133, 0.55);
   color: var(--mocha);
+  box-shadow: 0 2px 8px rgba(56, 48, 46, 0.06);
 }

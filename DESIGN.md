@@ -1,17 +1,13 @@
-# GoedGestemd — Design
+# GoedGestemd — Stijl
 
-Richting: **Papier & Stilte** (licht, rustig, geen visuele ruis).
+Rustige, lichte stijl rond een zacht salie/papier-palet met subtiele akoestische ringen op de achtergrond en duidelijke feedback als een snaar zuiver staat.
 
 ## Kleuren
 | Rol | Kleur | Hex |
 | :--- | :--- | :--- |
-| Achtergrond | Ash Grey | `#CCDAD1` |
-| Actief / Zuiver | Sage | `#9CAEA9` |
-| Schaal & lijnen | Grey Olive | `#788585` |
-| Subtiele randen | Dim Grey | `#6F6866` |
-| Tekst & hoofdknop | Deep Mocha | `#38302E` |
-
-## Principes
-- **KISS:** Geen kaarten, schaduwen of versiering; directe rust rondom noot, meter en 6 snaren.
-- **Leesbaarheid:** `tabular-nums` voor Hz en cents, systeemfonts voor directe offline laadtijd.
-- **iOS PWA:** `getUserMedia` + `AudioContext` starten pas na klik; alle paden relatief (`./`).
+| Basis & achtergrond | Ash Grey | `#CCDAD1` |
+| Zachte accenten | Sage | `#9CAEA9` |
+| Lijnen & schaal | Grey Olive | `#788585` |
+| Secundaire tekst | Dim Grey | `#6F6866` |
+| Hoofdtekst | Deep Mocha | `#38302E` |
+| Actief / Zuiver & CTA | Eucalyptus | `#4B7867` |

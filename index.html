@@ -1,33 +1,37 @@
 <!DOCTYPE html>
 <html lang="nl">
+
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="GoedGestemd — Gratis, simpele gitaarstemmer zonder reclame of abonnement. Direct te gebruiken op iPhone en offline als web app.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="GoedGestemd">
   <meta name="theme-color" content="#CCDAD1">
-  <title>GoedGestemd</title>
+  <title>GoedGestemd — Simpele gratis gitaarstemmer</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
   <link rel="stylesheet" href="./styles.css">
 </head>
+
 <body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="ripple ripple-1"></span>
+    <span class="ripple ripple-2"></span>
+    <span class="ripple ripple-3"></span>
+  </div>
+
   <main class="app">
     <header class="header">
       <h1>GoedGestemd</h1>
-      <div id="modePill" class="mode-indicator">
-        <span class="mode-dot" aria-hidden="true"></span>
-        <span id="modeBadge">Automatisch</span>
-      </div>
     </header>
 
     <section class="tuner" aria-live="polite">
-      <div id="statusText" class="status-pill">Tik op Start om te stemmen</div>
-
       <div class="note-display">
         <span id="noteName" class="note-name">—</span><span id="noteOctave" class="note-octave"></span>
       </div>
@@ -64,12 +68,12 @@
 
     <footer class="controls">
       <nav id="stringsGrid" class="strings-grid" aria-label="Snaren kiezen">
-        <button type="button" class="string-btn" data-midi="40" aria-pressed="false">6 E2</button>
-        <button type="button" class="string-btn" data-midi="45" aria-pressed="false">5 A2</button>
-        <button type="button" class="string-btn" data-midi="50" aria-pressed="false">4 D3</button>
-        <button type="button" class="string-btn" data-midi="55" aria-pressed="false">3 G3</button>
-        <button type="button" class="string-btn" data-midi="59" aria-pressed="false">2 B3</button>
-        <button type="button" class="string-btn" data-midi="64" aria-pressed="false">1 E4</button>
+        <button type="button" class="string-btn" data-midi="40" aria-pressed="false">E2</button>
+        <button type="button" class="string-btn" data-midi="45" aria-pressed="false">A2</button>
+        <button type="button" class="string-btn" data-midi="50" aria-pressed="false">D3</button>
+        <button type="button" class="string-btn" data-midi="55" aria-pressed="false">G3</button>
+        <button type="button" class="string-btn" data-midi="59" aria-pressed="false">B3</button>
+        <button type="button" class="string-btn" data-midi="64" aria-pressed="false">E4</button>
       </nav>
 
       <div id="errorBox" class="error-box" hidden></div>
@@ -81,4 +85,5 @@
   <script src="./yin.js"></script>
   <script src="./app.js"></script>
 </body>
+
 </html>
