@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GoedGestemd">
+  <meta name="theme-color" content="#38302E">
+  <title>GoedGestemd</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>GoedGestemd</h1>
+      <span id="modeBadge" class="mode-badge">Automatisch</span>
+    </header>
+
+    <section class="tuner-card" aria-live="polite">
+      <div class="note-display">
+        <span id="noteName" class="note-name">—</span>
+        <span id="noteOctave" class="note-octave"></span>
+      </div>
+
+      <div id="statusText" class="status-text">Tik op Start om te stemmen</div>
+
+      <div class="meter" aria-label="Stemmeter">
+        <div class="meter-labels">
+          <span>-50</span>
+          <span>0</span>
+          <span>+50</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-sweetspot"></div>
+          <div class="meter-center-line"></div>
+          <div id="meterNeedle" class="meter-needle"></div>
+        </div>
+      </div>
+
+      <div class="readout-row">
+        <span id="freqText" class="readout-item">— Hz</span>
+        <span id="centsText" class="readout-item">— ct</span>
+      </div>
+    </section>
+
+    <section class="strings-section" aria-label="Standaard snaren">
+      <div class="strings-hint">Tik op een snaar om vast te zetten (of nogmaals voor auto)</div>
+      <div id="stringsGrid" class="strings-grid">
+        <button type="button" class="string-btn" data-midi="40">
+          <span class="string-num">6</span>
+          <span class="string-note">E2</span>
+        </button>
+        <button type="button" class="string-btn" data-midi="45">
+          <span class="string-num">5</span>
+          <span class="string-note">A2</span>
+        </button>
+        <button type="button" class="string-btn" data-midi="50">
+          <span class="string-num">4</span>
+          <span class="string-note">D3</span>
+        </button>
+        <button type="button" class="string-btn" data-midi="55">
+          <span class="string-num">3</span>
+          <span class="string-note">G3</span>
+        </button>
+        <button type="button" class="string-btn" data-midi="59">
+          <span class="string-num">2</span>
+          <span class="string-note">B3</span>
+        </button>
+        <button type="button" class="string-btn" data-midi="64">
+          <span class="string-num">1</span>
+          <span class="string-note">E4</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="errorBox" class="error-box" hidden></div>
+
+    <footer class="controls">
+      <button id="toggleBtn" type="button" class="primary-btn">Start stemmen</button>
+    </footer>
+  </main>
+
+  <script src="./yin.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
