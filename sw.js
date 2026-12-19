@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goedgestemd-v4';
+const CACHE_NAME = 'goedgestemd-v5';
 const ASSETS = [
   './',
   './index.html',

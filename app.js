@@ -6,8 +6,9 @@
   const BUFFER_SIZE = 4096;
   const IN_TUNE_CENTS = 5;
   const HOLD_MS = 1100;
-  const CHIME_HOLD_MS = 220;
-  const CHIME_COOLDOWN_MS = 1400;
+  const TUNE_HOLD_MS = 300;
+  const CHIME_COOLDOWN_MS = 1200;
+  const ADVANCE_DELAY_MS = 650;
 
   const tunerEl = document.querySelector('.tuner');
   const noteNameEl = document.getElementById('noteName');
@@ -20,6 +21,7 @@
   const toggleBtn = document.getElementById('toggleBtn');
 
   const stringButtons = Array.from(stringsGrid.querySelectorAll('.string-btn'));
+  const tunedStrings = new Set();
 
   let isListening = false;
   let audioContext = null;
@@ -30,12 +32,14 @@
   let wakeLock = null;
 
   let lockedString = null;
+  let lastTunedMidi = null;
   let smoothedFreq = null;
   let lastDetectedAt = 0;
 
   let inTuneSince = 0;
   let chimePlayedForMidi = null;
   let lastChimeAt = 0;
+  let advanceTimer = null;
 
   function showError(message) {
     errorBox.textContent = message;
@@ -47,37 +51,67 @@
     errorBox.textContent = '';
   }
 
-  function playInTuneChime() {
+  function playToneSequence(freqs, stepSeconds, peakGain) {
     if (!audioContext || audioContext.state !== 'running') return;
     const now = audioContext.currentTime;
 
-    // Korte, heldere beltoon boven de gitaarfrequenties (1046 & 1568 Hz) zodat detectie niet stoort
-    [1046.5, 1568.0].forEach((freq, idx) => {
+    freqs.forEach((freq, idx) => {
       const osc = audioContext.createOscillator();
       const gain = audioContext.createGain();
-      const start = now + idx * 0.055;
+      const start = now + idx * stepSeconds;
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, start);
 
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(idx === 0 ? 0.1 : 0.07, start + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.38);
+      gain.gain.exponentialRampToValueAtTime(peakGain * (idx === 0 ? 1 : 0.78), start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.4);
 
       osc.connect(gain);
       gain.connect(audioContext.destination);
       osc.start(start);
-      osc.stop(start + 0.4);
+      osc.stop(start + 0.42);
     });
   }
 
+  function playInTuneChime() {
+    playToneSequence([1046.5, 1568.0], 0.055, 0.1);
+  }
+
+  function playAllTunedChime() {
+    playToneSequence([1046.5, 1318.5, 1568.0, 2093.0], 0.075, 0.1);
+  }
+
+  function getNextUntunedString(fromMidi) {
+    const startIdx = STANDARD_STRINGS.findIndex((s) => s.midi === fromMidi);
+    const offset = startIdx >= 0 ? startIdx + 1 : 0;
+    for (let i = 0; i < STANDARD_STRINGS.length; i++) {
+      const candidate = STANDARD_STRINGS[(offset + i) % STANDARD_STRINGS.length];
+      if (!tunedStrings.has(candidate.midi)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
   function updateStringButtons(detectedMidi) {
+    const nextSuggested = !lockedString && lastTunedMidi !== null
+      ? getNextUntunedString(lastTunedMidi)
+      : null;
+
     stringButtons.forEach((btn) => {
       const midi = Number(btn.dataset.midi);
       const isLocked = Boolean(lockedString && lockedString.midi === midi);
       const isDetected = Boolean(!lockedString && detectedMidi === midi);
+      const isTuned = tunedStrings.has(midi);
+      const isUpNext = Boolean(
+        isListening && !isLocked && !isDetected && !isTuned && nextSuggested && nextSuggested.midi === midi
+      );
+
       btn.classList.toggle('locked', isLocked);
       btn.classList.toggle('detected', isDetected);
+      btn.classList.toggle('tuned', isTuned);
+      btn.classList.toggle('up-next', isUpNext);
       btn.setAttribute('aria-pressed', String(isLocked));
     });
   }
@@ -94,6 +128,41 @@
     inTuneSince = 0;
     chimePlayedForMidi = null;
     updateStringButtons(null);
+  }
+
+  function handleStringInTune(midi) {
+    const isStandardString = STANDARD_STRINGS.some((s) => s.midi === midi);
+    const isNewlyTuned = isStandardString && !tunedStrings.has(midi);
+
+    if (isNewlyTuned) {
+      tunedStrings.add(midi);
+      lastTunedMidi = midi;
+
+      if (tunedStrings.size === STANDARD_STRINGS.length) {
+        document.body.classList.add('all-tuned');
+        playAllTunedChime();
+      } else {
+        playInTuneChime();
+      }
+
+      if (lockedString && lockedString.midi === midi) {
+        if (advanceTimer) clearTimeout(advanceTimer);
+        advanceTimer = setTimeout(() => {
+          advanceTimer = null;
+          if (!isListening || !lockedString || lockedString.midi !== midi) return;
+          lockedString = getNextUntunedString(midi);
+          smoothedFreq = null;
+          inTuneSince = 0;
+          chimePlayedForMidi = null;
+          updateStringButtons(null);
+        }, ADVANCE_DELAY_MS);
+      }
+    } else {
+      playInTuneChime();
+    }
+
+    chimePlayedForMidi = midi;
+    lastChimeAt = performance.now();
   }
 
   function renderPitch(freq, now) {
@@ -128,12 +197,10 @@
       }
       if (
         chimePlayedForMidi !== info.midi &&
-        now - inTuneSince >= CHIME_HOLD_MS &&
+        now - inTuneSince >= TUNE_HOLD_MS &&
         now - lastChimeAt >= CHIME_COOLDOWN_MS
       ) {
-        playInTuneChime();
-        chimePlayedForMidi = info.midi;
-        lastChimeAt = now;
+        handleStringInTune(info.midi);
       }
     } else {
       inTuneSince = 0;
@@ -218,6 +285,14 @@
 
   async function startTuning() {
     clearError();
+    tunedStrings.clear();
+    lastTunedMidi = null;
+    document.body.classList.remove('all-tuned');
+    if (advanceTimer) {
+      clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
+
     try {
       mediaStream = await getMicrophoneStream();
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -255,6 +330,10 @@
 
   function stopTuning() {
     isListening = false;
+    if (advanceTimer) {
+      clearTimeout(advanceTimer);
+      advanceTimer = null;
+    }
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -288,6 +367,10 @@
   stringButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const midi = Number(btn.dataset.midi);
+      if (advanceTimer) {
+        clearTimeout(advanceTimer);
+        advanceTimer = null;
+      }
       if (lockedString && lockedString.midi === midi) {
         lockedString = null;
       } else {

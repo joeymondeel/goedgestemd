@@ -22,7 +22,7 @@ Open deze link op je telefoon of laptop:
 ### Hoe werkt het?
 - **Automatisch:** Sla een snaar aan; de stemmer herkent zelf welke noot je speelt.
 - **Snaar vastzetten:** Tik op `E2`, `A2`, `D3`, `G3`, `B3` of `E4` om op één specifieke snaar te focussen. Nogmaals tikken gaat weer terug naar automatisch.
-- **Audio-feedback:** Zodra je snaar zuiver staat, kleurt de wijzer groen en hoor je een subtiel belletje.
+- **Voortgang & audio-feedback:** Zodra een snaar zuiver staat hoor je een subtiel belletje, verschijnt er een vinkje op die snaar en schuift hij door naar de volgende snaar.
 
 ---
 
