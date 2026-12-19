@@ -63,6 +63,10 @@
       btn.addEventListener('click', () => {
         const applied = themeApi.apply(theme.id);
         syncPressed(applied);
+        // Reload when idle so iOS Safari/PWA repaints the top and bottom system bars immediately
+        if (!isListening) {
+          window.location.reload();
+        }
       });
       themeSwitcher.appendChild(btn);
     });
