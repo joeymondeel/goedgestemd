@@ -27,7 +27,7 @@ body {
   overflow-x: hidden;
 }
 
-/* Zweverige, subtiele achtergrond in hetzelfde palet */
+/* Subtle floating background using the base palette */
 .bg-decor {
   position: fixed;
   inset: 0;
