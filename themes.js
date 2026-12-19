@@ -124,11 +124,17 @@
       docEl.style.setProperty(keys[i], theme.vars[keys[i]]);
     }
     docEl.dataset.theme = theme.id;
+    docEl.style.backgroundColor = theme.vars['--bg'];
 
-    var metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', theme.vars['--bg']);
+    // Recreate theme-color meta tag so browsers (including iOS Safari) re-evaluate it
+    var oldMeta = document.querySelector('meta[name="theme-color"]');
+    if (oldMeta && oldMeta.parentNode) {
+      oldMeta.parentNode.removeChild(oldMeta);
     }
+    var newMeta = document.createElement('meta');
+    newMeta.name = 'theme-color';
+    newMeta.content = theme.vars['--bg'];
+    document.head.appendChild(newMeta);
 
     if (persist) {
       saveThemeId(theme.id);
