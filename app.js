@@ -2,6 +2,7 @@
   'use strict';
 
   const { STANDARD_STRINGS, detectPitch, freqToNoteInfo } = window.GuitarTunerYIN;
+  const themeApi = window.GoedGestemdThemes;
 
   const BUFFER_SIZE = 4096;
   const IN_TUNE_CENTS = 5;
@@ -17,6 +18,7 @@
   const freqTextEl = document.getElementById('freqText');
   const centsTextEl = document.getElementById('centsText');
   const stringsGrid = document.getElementById('stringsGrid');
+  const themeSwitcher = document.getElementById('themeSwitcher');
   const errorBox = document.getElementById('errorBox');
   const toggleBtn = document.getElementById('toggleBtn');
 
@@ -40,6 +42,33 @@
   let chimePlayedForMidi = null;
   let lastChimeAt = 0;
   let advanceTimer = null;
+
+  function initThemeSwitcher() {
+    if (!themeApi || !themeSwitcher) return;
+
+    function syncPressed(activeId) {
+      themeSwitcher.querySelectorAll('.theme-dot').forEach((dot) => {
+        dot.setAttribute('aria-pressed', String(dot.dataset.theme === activeId));
+      });
+    }
+
+    themeApi.themes.forEach((theme) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'theme-dot';
+      btn.dataset.theme = theme.id;
+      btn.title = theme.label;
+      btn.setAttribute('aria-label', 'Stijl: ' + theme.label);
+      btn.style.backgroundColor = theme.swatch;
+      btn.addEventListener('click', () => {
+        const applied = themeApi.apply(theme.id);
+        syncPressed(applied);
+      });
+      themeSwitcher.appendChild(btn);
+    });
+
+    syncPressed(themeApi.getActiveId());
+  }
 
   function showError(message) {
     errorBox.textContent = message;
@@ -75,6 +104,7 @@
   }
 
   function playInTuneChime() {
+    // High harmonic tones stay above guitar range (maxFreq 880 Hz) so detection is unaffected
     playToneSequence([1046.5, 1568.0], 0.055, 0.1);
   }
 
@@ -95,9 +125,13 @@
   }
 
   function updateStringButtons(detectedMidi) {
-    const nextSuggested = !lockedString && lastTunedMidi !== null
-      ? getNextUntunedString(lastTunedMidi)
-      : null;
+    // Suggest starting on the 6th string (E2) once listening begins, then advance after each tuned string
+    let nextSuggested = null;
+    if (isListening && !lockedString) {
+      nextSuggested = lastTunedMidi === null
+        ? (tunedStrings.has(STANDARD_STRINGS[0].midi) ? getNextUntunedString(STANDARD_STRINGS[0].midi) : STANDARD_STRINGS[0])
+        : getNextUntunedString(lastTunedMidi);
+    }
 
     stringButtons.forEach((btn) => {
       const midi = Number(btn.dataset.midi);
@@ -395,6 +429,8 @@
       releaseWakeLock();
     }
   });
+
+  initThemeSwitcher();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

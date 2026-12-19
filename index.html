@@ -16,6 +16,7 @@
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" href="./icon-192.png">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <script src="./themes.js"></script>
   <link rel="stylesheet" href="./styles.css">
 </head>
 
@@ -33,7 +34,11 @@
 
   <main class="app">
     <header class="top-bar">
-      <h1>GoedGestemd</h1>
+      <div class="header-row">
+        <h1>GoedGestemd</h1>
+        <div id="themeSwitcher" class="theme-dots" role="group" aria-label="Kies stijl"></div>
+      </div>
+
       <nav id="stringsGrid" class="strings-grid" aria-label="Snaren kiezen">
         <button type="button" class="string-btn" data-midi="40" aria-pressed="false">E2</button>
         <button type="button" class="string-btn" data-midi="45" aria-pressed="false">A2</button>

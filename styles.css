@@ -1,11 +1,27 @@
 :root {
-  --ash: #CCDAD1;
-  --ash-light: #E4EDE7;
-  --sage: #9CAEA9;
-  --olive: #788585;
-  --dim: #6F6866;
-  --mocha: #38302E;
-  --in-tune: #4C7766;
+  /* Default tokens (overridden dynamically by themes.js) */
+  --bg: #CCDAD1;
+  --text: #38302E;
+  --muted: #6F6866;
+  --accent: #4C7766;
+  --accent-rgb: 76, 119, 102;
+  --axis: rgba(120, 133, 133, 0.55);
+  --tick: rgba(120, 133, 133, 0.65);
+  --surface: rgba(255, 255, 255, 0.42);
+  --surface-hover: rgba(255, 255, 255, 0.62);
+  --surface-border: rgba(120, 133, 133, 0.30);
+  --detected-bg: rgba(156, 174, 169, 0.55);
+  --locked-bg: rgba(56, 48, 46, 0.84);
+  --locked-text: #E4EDE7;
+  --needle-border: #E4EDE7;
+  --mist-1: rgba(240, 246, 242, 0.72);
+  --mist-2: rgba(156, 174, 169, 0.58);
+  --mist-2-tuned: rgba(156, 174, 169, 0.78);
+  --mist-3: rgba(226, 236, 230, 0.65);
+  --wave-1: rgba(120, 133, 133, 0.20);
+  --wave-2: rgba(255, 255, 255, 0.36);
+  --wave-2-tuned: rgba(76, 119, 102, 0.38);
+  --wave-3: rgba(111, 104, 102, 0.14);
 }
 
 * {
@@ -18,16 +34,17 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--ash);
-  color: var(--mocha);
+  background: var(--bg);
+  color: var(--text);
   font-family: "Avenir Next", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   user-select: none;
   -webkit-user-select: none;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Subtle floating background using the base palette */
+/* Subtle floating background driven by active theme tokens */
 .bg-decor {
   position: fixed;
   inset: 0;
@@ -40,6 +57,7 @@ body {
   border-radius: 999px;
   filter: blur(56px);
   will-change: transform;
+  transition: background-color 0.35s ease;
 }
 
 .mist-1 {
@@ -47,7 +65,7 @@ body {
   height: 320px;
   top: -70px;
   left: -60px;
-  background: rgba(240, 246, 242, 0.72);
+  background: var(--mist-1);
   animation: driftA 20s ease-in-out infinite alternate;
 }
 
@@ -56,7 +74,7 @@ body {
   height: 360px;
   top: 28%;
   right: -120px;
-  background: rgba(156, 174, 169, 0.58);
+  background: var(--mist-2);
   animation: driftB 24s ease-in-out infinite alternate;
 }
 
@@ -65,38 +83,23 @@ body {
   height: 340px;
   bottom: -90px;
   left: 12%;
-  background: rgba(226, 236, 230, 0.65);
+  background: var(--mist-3);
   animation: driftC 22s ease-in-out infinite alternate;
 }
 
 @keyframes driftA {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  100% {
-    transform: translate(48px, 38px) scale(1.12);
-  }
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(48px, 38px) scale(1.12); }
 }
 
 @keyframes driftB {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  100% {
-    transform: translate(-54px, 42px) scale(1.08);
-  }
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-54px, 42px) scale(1.08); }
 }
 
 @keyframes driftC {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  100% {
-    transform: translate(34px, -46px) scale(1.1);
-  }
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(34px, -46px) scale(1.1); }
 }
 
 .wave-lines {
@@ -113,49 +116,39 @@ body {
 }
 
 .wave-1 {
-  stroke: rgba(120, 133, 133, 0.2);
+  stroke: var(--wave-1);
   stroke-width: 1.4;
   animation: swayA 15s ease-in-out infinite alternate;
 }
 
 .wave-2 {
-  stroke: rgba(255, 255, 255, 0.36);
+  stroke: var(--wave-2);
   stroke-width: 1.8;
   animation: swayB 18s ease-in-out infinite alternate;
 }
 
 .wave-3 {
-  stroke: rgba(111, 104, 102, 0.14);
+  stroke: var(--wave-3);
   stroke-width: 1.2;
   animation: swayA 21s ease-in-out infinite alternate-reverse;
 }
 
 @keyframes swayA {
-  0% {
-    transform: translateY(0);
-  }
-
-  100% {
-    transform: translateY(14px);
-  }
+  0% { transform: translateY(0); }
+  100% { transform: translateY(14px); }
 }
 
 @keyframes swayB {
-  0% {
-    transform: translateY(0);
-  }
-
-  100% {
-    transform: translateY(-16px);
-  }
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-16px); }
 }
 
 body.in-tune .wave-2 {
-  stroke: rgba(76, 119, 102, 0.36);
+  stroke: var(--wave-2-tuned);
 }
 
 body.in-tune .mist-2 {
-  background: rgba(156, 174, 169, 0.78);
+  background: var(--mist-2-tuned);
 }
 
 .app {
@@ -173,16 +166,46 @@ body.in-tune .mist-2 {
 .top-bar {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 20px;
   padding-top: 4px;
 }
 
-.top-bar h1 {
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-row h1 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+.theme-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-dot {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--surface-border);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.18s ease;
+}
+
+.theme-dot:active {
+  transform: scale(0.9);
+}
+
+.theme-dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--text);
 }
 
 .strings-grid {
@@ -195,11 +218,11 @@ body.in-tune .mist-2 {
 .string-btn {
   position: relative;
   appearance: none;
-  background: rgba(255, 255, 255, 0.38);
-  border: 1px solid rgba(120, 133, 133, 0.28);
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
   border-radius: 999px;
   padding: 9px 0;
-  color: var(--mocha);
+  color: var(--text);
   font-family: inherit;
   font-size: 0.84rem;
   font-weight: 600;
@@ -221,12 +244,12 @@ body.in-tune .mist-2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--in-tune);
-  color: #F4F8F5;
+  background: var(--accent);
+  color: var(--locked-text);
   font-size: 0.62rem;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 2px 6px rgba(56, 48, 46, 0.18);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
   opacity: 0;
   transform: scale(0.3) rotate(-18deg);
   pointer-events: none;
@@ -238,8 +261,8 @@ body.in-tune .mist-2 {
 }
 
 .string-btn.tuned {
-  background: rgba(76, 119, 102, 0.16);
-  border-color: rgba(76, 119, 102, 0.45);
+  background: rgba(var(--accent-rgb), 0.16);
+  border-color: rgba(var(--accent-rgb), 0.45);
 }
 
 .string-btn.tuned::after {
@@ -248,24 +271,24 @@ body.in-tune .mist-2 {
 }
 
 .string-btn.up-next {
-  border-color: rgba(76, 119, 102, 0.65);
+  border-color: rgba(var(--accent-rgb), 0.65);
   animation: nextPulse 2s ease-in-out infinite;
 }
 
 @keyframes nextPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(76, 119, 102, 0.25); }
-  50% { box-shadow: 0 0 0 5px rgba(76, 119, 102, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.28); }
+  50% { box-shadow: 0 0 0 5px rgba(var(--accent-rgb), 0); }
 }
 
 .string-btn.detected {
-  background: rgba(156, 174, 169, 0.55);
-  border-color: rgba(111, 104, 102, 0.45);
+  background: var(--detected-bg);
+  border-color: var(--muted);
 }
 
 .string-btn.locked {
-  background: rgba(56, 48, 46, 0.84);
+  background: var(--locked-bg);
   border-color: transparent;
-  color: var(--ash-light);
+  color: var(--locked-text);
   animation: none;
 }
 
@@ -308,7 +331,7 @@ body.all-tuned .string-btn.tuned {
 }
 
 body.in-tune .note-display {
-  color: var(--in-tune);
+  color: var(--accent);
   transform: scale(1.04);
 }
 
@@ -326,14 +349,14 @@ body.in-tune .note-display {
   font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.92rem;
   font-weight: 500;
-  color: var(--dim);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .readout-sep {
   width: 1px;
   height: 12px;
-  background: rgba(120, 133, 133, 0.55);
+  background: var(--axis);
 }
 
 .meter {
@@ -355,7 +378,7 @@ body.in-tune .note-display {
 .meter-axis {
   width: 100%;
   height: 1.5px;
-  background: rgba(120, 133, 133, 0.55);
+  background: var(--axis);
   border-radius: 999px;
 }
 
@@ -371,7 +394,7 @@ body.in-tune .note-display {
 .tick {
   width: 1px;
   height: 8px;
-  background: rgba(120, 133, 133, 0.65);
+  background: var(--tick);
 }
 
 .tick.tall {
@@ -382,7 +405,7 @@ body.in-tune .note-display {
   width: 2px;
   height: 22px;
   border-radius: 2px;
-  background: var(--mocha);
+  background: var(--text);
 }
 
 .meter-needle {
@@ -391,9 +414,9 @@ body.in-tune .note-display {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--mocha);
-  border: 2.5px solid var(--ash-light);
-  box-shadow: 0 2px 8px rgba(56, 48, 46, 0.18);
+  background: var(--text);
+  border: 2.5px solid var(--needle-border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   transform: translateX(-50%);
   opacity: 0;
   transition: left 0.1s ease-out, opacity 0.12s ease, transform 0.16s ease, background-color 0.16s ease;
@@ -404,10 +427,10 @@ body.in-tune .note-display {
 }
 
 .meter-needle.in-tune {
-  background: var(--in-tune);
-  border-color: #F4F8F5;
+  background: var(--accent);
+  border-color: var(--needle-border);
   transform: translateX(-50%) scale(1.25);
-  box-shadow: 0 0 0 6px rgba(76, 119, 102, 0.18);
+  box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.22);
 }
 
 .meter-labels {
@@ -415,13 +438,13 @@ body.in-tune .note-display {
   justify-content: space-between;
   font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.74rem;
-  color: var(--dim);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
 .meter-labels .zero {
   font-weight: 600;
-  color: var(--mocha);
+  color: var(--text);
 }
 
 .controls {
@@ -434,9 +457,9 @@ body.in-tune .note-display {
 
 .error-box {
   width: 100%;
-  border: 1px solid rgba(111, 104, 102, 0.35);
-  background: rgba(255, 255, 255, 0.45);
-  color: var(--mocha);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text);
   padding: 10px 12px;
   border-radius: 12px;
   font-size: 0.84rem;
@@ -453,16 +476,16 @@ body.in-tune .note-display {
   min-width: 184px;
   padding: 13px 28px;
   border-radius: 999px;
-  border: 1px solid rgba(120, 133, 133, 0.35);
-  background: rgba(255, 255, 255, 0.5);
-  color: var(--mocha);
+  border: 1px solid var(--surface-border);
+  background: var(--surface);
+  color: var(--text);
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 4px 18px rgba(56, 48, 46, 0.06);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
   cursor: pointer;
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease, box-shadow 0.16s ease;
 }
@@ -472,12 +495,12 @@ body.in-tune .note-display {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: var(--olive);
+  background: var(--muted);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .primary-btn:hover {
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--surface-hover);
 }
 
 .primary-btn:active {
@@ -485,26 +508,17 @@ body.in-tune .note-display {
 }
 
 .primary-btn.listening {
-  background: rgba(156, 174, 169, 0.52);
-  border-color: rgba(76, 119, 102, 0.35);
-  box-shadow: 0 4px 18px rgba(76, 119, 102, 0.12);
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: rgba(var(--accent-rgb), 0.42);
+  box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.14);
 }
 
 .primary-btn.listening::before {
-  background: var(--in-tune);
+  background: var(--accent);
   animation: pulseDot 1.6s ease-in-out infinite;
 }
 
 @keyframes pulseDot {
-
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-
-  50% {
-    transform: scale(1.35);
-    opacity: 0.65;
-  }
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.65; }
 }

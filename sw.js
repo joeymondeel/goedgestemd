@@ -1,7 +1,8 @@
-const CACHE_NAME = 'goedgestemd-v5';
+const CACHE_NAME = 'goedgestemd-v6';
 const ASSETS = [
   './',
   './index.html',
+  './themes.js',
   './styles.css',
   './yin.js',
   './app.js',
