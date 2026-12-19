@@ -44,24 +44,6 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Soft top scrim so white iOS status bar text stays legible on light themes */
-html:not([data-theme="nacht"]) body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(env(safe-area-inset-top) + 18px);
-  background: linear-gradient(
-    to bottom,
-    rgba(56, 48, 46, 0.24) 0%,
-    rgba(56, 48, 46, 0.08) 65%,
-    transparent 100%
-  );
-  pointer-events: none;
-  z-index: 2;
-}
-
 /* Subtle floating background driven by active theme tokens */
 .bg-decor {
   position: fixed;
@@ -213,7 +195,7 @@ body.in-tune .mist-2 {
   height: 16px;
   padding: 0;
   border-radius: 999px;
-  border: 1.5px solid var(--surface-border);
+  border: 1.5px solid var(--axis);
   cursor: pointer;
   transition: transform 0.14s ease, box-shadow 0.18s ease;
 }
@@ -336,16 +318,63 @@ body.all-tuned .string-btn.tuned {
 }
 
 .note-display {
+  width: 100%;
   min-height: 92px;
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
   font-size: 5.5rem;
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.note-core {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+}
+
+.tune-dir {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease, color 0.16s ease;
+}
+
+.tune-dir.flat {
+  justify-self: end;
+}
+
+.tune-dir.sharp {
+  justify-self: start;
+}
+
+.tune-dir.active {
+  opacity: 1;
+  transform: translateY(0);
+  color: var(--text);
+}
+
+.dir-arrow {
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dir-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
 body.in-tune .note-display {

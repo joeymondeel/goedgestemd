@@ -11,7 +11,7 @@
     {
       id: 'salie',
       label: 'Salie',
-      swatch: '#CCDAD1',
+      swatch: '#9EB5A7',
       vars: {
         '--bg': '#CCDAD1',
         '--text': '#38302E',
@@ -40,7 +40,7 @@
     {
       id: 'warm-hout',
       label: 'Warm Hout',
-      swatch: '#EFE4D4',
+      swatch: '#DFC7A9',
       vars: {
         '--bg': '#EFE4D4',
         '--text': '#3B281E',

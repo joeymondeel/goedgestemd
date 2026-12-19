@@ -51,7 +51,17 @@
 
     <section class="tuner" aria-live="polite">
       <div class="note-display">
-        <span id="noteName" class="note-name">—</span><span id="noteOctave" class="note-octave"></span>
+        <div id="dirFlat" class="tune-dir flat" aria-hidden="true">
+          <span class="dir-arrow">↑</span>
+          <span class="dir-label">omhoog</span>
+        </div>
+        <div class="note-core">
+          <span id="noteName" class="note-name">—</span><span id="noteOctave" class="note-octave"></span>
+        </div>
+        <div id="dirSharp" class="tune-dir sharp" aria-hidden="true">
+          <span class="dir-arrow">↓</span>
+          <span class="dir-label">omlaag</span>
+        </div>
       </div>
 
       <div class="readout-row">

@@ -14,6 +14,8 @@
   const tunerEl = document.querySelector('.tuner');
   const noteNameEl = document.getElementById('noteName');
   const noteOctaveEl = document.getElementById('noteOctave');
+  const dirFlat = document.getElementById('dirFlat');
+  const dirSharp = document.getElementById('dirSharp');
   const meterNeedle = document.getElementById('meterNeedle');
   const freqTextEl = document.getElementById('freqText');
   const centsTextEl = document.getElementById('centsText');
@@ -155,6 +157,8 @@
     tunerEl.classList.remove('stale');
     noteNameEl.textContent = '—';
     noteOctaveEl.textContent = '';
+    dirFlat.classList.remove('active');
+    dirSharp.classList.remove('active');
     meterNeedle.classList.remove('visible', 'in-tune');
     meterNeedle.style.left = '50%';
     freqTextEl.textContent = '— Hz';
@@ -216,6 +220,8 @@
 
     noteNameEl.textContent = info.name;
     noteOctaveEl.textContent = String(info.octave);
+    dirFlat.classList.toggle('active', !isInTune && info.cents < 0);
+    dirSharp.classList.toggle('active', !isInTune && info.cents > 0);
     freqTextEl.textContent = freq.toFixed(1) + ' Hz';
     centsTextEl.textContent = (roundedCents > 0 ? '+' : '') + roundedCents + ' ct';
 
