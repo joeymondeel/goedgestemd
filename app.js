@@ -7,7 +7,8 @@
   const IN_TUNE_CENTS = 5;
   const HOLD_MS = 1100;
 
-  const tunerCard = document.querySelector('.tuner-card');
+  const tunerEl = document.querySelector('.tuner');
+  const modePill = document.getElementById('modePill');
   const modeBadge = document.getElementById('modeBadge');
   const noteNameEl = document.getElementById('noteName');
   const noteOctaveEl = document.getElementById('noteOctave');
@@ -46,20 +47,21 @@
   function updateStringButtons(detectedMidi) {
     stringButtons.forEach((btn) => {
       const midi = Number(btn.dataset.midi);
-      const isLocked = lockedString && lockedString.midi === midi;
-      const isDetected = !lockedString && detectedMidi === midi;
-      btn.classList.toggle('locked', Boolean(isLocked));
-      btn.classList.toggle('detected', Boolean(isDetected));
+      const isLocked = Boolean(lockedString && lockedString.midi === midi);
+      const isDetected = Boolean(!lockedString && detectedMidi === midi);
+      btn.classList.toggle('locked', isLocked);
+      btn.classList.toggle('detected', isDetected);
+      btn.setAttribute('aria-pressed', String(isLocked));
     });
   }
 
   function resetDisplay(message) {
-    tunerCard.classList.remove('in-tune', 'stale');
+    tunerEl.classList.remove('stale');
     noteNameEl.textContent = '—';
     noteOctaveEl.textContent = '';
     statusTextEl.textContent = message;
-    statusTextEl.className = 'status-text';
-    meterNeedle.classList.remove('visible', 'in-tune', 'off-tune');
+    statusTextEl.className = 'status-pill';
+    meterNeedle.classList.remove('visible', 'in-tune');
     meterNeedle.style.left = '50%';
     freqTextEl.textContent = '— Hz';
     centsTextEl.textContent = '— ct';
@@ -78,7 +80,7 @@
 
     const roundedCents = Math.round(info.cents);
     const clampedCents = Math.max(-50, Math.min(50, info.cents));
-    const percent = 50 + clampedCents; // -50..+50 -> 0%..100%
+    const percent = 50 + clampedCents;
 
     noteNameEl.textContent = info.name;
     noteOctaveEl.textContent = String(info.octave);
@@ -87,25 +89,19 @@
 
     meterNeedle.style.left = percent.toFixed(1) + '%';
     meterNeedle.classList.add('visible');
-    tunerCard.classList.remove('stale');
+    tunerEl.classList.remove('stale');
 
     if (Math.abs(info.cents) <= IN_TUNE_CENTS) {
-      tunerCard.classList.add('in-tune');
       statusTextEl.textContent = 'Zuiver!';
-      statusTextEl.className = 'status-text in-tune';
+      statusTextEl.className = 'status-pill in-tune';
       meterNeedle.classList.add('in-tune');
-      meterNeedle.classList.remove('off-tune');
     } else if (info.cents < 0) {
-      tunerCard.classList.remove('in-tune');
-      statusTextEl.textContent = info.cents < -25 ? 'Veel te laag — draai strakker' : 'Te laag — draai strakker';
-      statusTextEl.className = 'status-text flat';
-      meterNeedle.classList.add('off-tune');
+      statusTextEl.textContent = info.cents < -25 ? 'Veel te laag — strakker' : 'Te laag — strakker';
+      statusTextEl.className = 'status-pill flat';
       meterNeedle.classList.remove('in-tune');
     } else {
-      tunerCard.classList.remove('in-tune');
-      statusTextEl.textContent = info.cents > 25 ? 'Veel te hoog — draai losser' : 'Te hoog — draai losser';
-      statusTextEl.className = 'status-text sharp';
-      meterNeedle.classList.add('off-tune');
+      statusTextEl.textContent = info.cents > 25 ? 'Veel te hoog — losser' : 'Te hoog — losser';
+      statusTextEl.className = 'status-pill sharp';
       meterNeedle.classList.remove('in-tune');
     }
 
@@ -126,7 +122,6 @@
     const now = performance.now();
 
     if (result && result.freq) {
-      // Reset smoothing on large jumps (e.g. switching strings)
       if (smoothedFreq === null || Math.abs(Math.log2(result.freq / smoothedFreq)) > 0.06) {
         smoothedFreq = result.freq;
       } else {
@@ -140,7 +135,7 @@
         smoothedFreq = null;
         resetDisplay('Sla een snaar aan...');
       } else if (elapsed > 350) {
-        tunerCard.classList.add('stale');
+        tunerEl.classList.add('stale');
       }
     }
 
@@ -151,18 +146,14 @@
     if (!('wakeLock' in navigator)) return;
     try {
       wakeLock = await navigator.wakeLock.request('screen');
-    } catch (_) {
-      // Ignore if unsupported or battery-saver blocks wake lock
-    }
+    } catch (_) {}
   }
 
   async function releaseWakeLock() {
     if (!wakeLock) return;
     try {
       await wakeLock.release();
-    } catch (_) {
-      // Ignore release errors
-    }
+    } catch (_) {}
     wakeLock = null;
   }
 
@@ -215,11 +206,11 @@
     } catch (err) {
       stopTuning();
       if (err && err.message === 'NO_MEDIA_DEVICES') {
-        showError('Microfoon niet beschikbaar. Open deze pagina via HTTPS (bijv. GitHub Pages).');
+        showError('Microfoon niet beschikbaar. Open via HTTPS (bijv. GitHub Pages).');
       } else if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
-        showError('Microfoontoegang is geweigerd. Sta microfoon toe in Safari / iOS-instellingen en probeer opnieuw.');
+        showError('Microfoontoegang geweigerd. Sta toegang toe in Safari-instellingen.');
       } else {
-        showError('Kon de microfoon niet starten: ' + (err && err.message ? err.message : 'onbekende fout'));
+        showError('Kon microfoon niet starten: ' + (err && err.message ? err.message : 'onbekende fout'));
       }
     }
   }
@@ -262,12 +253,12 @@
       if (lockedString && lockedString.midi === midi) {
         lockedString = null;
         modeBadge.textContent = 'Automatisch';
-        modeBadge.classList.remove('locked');
+        modePill.classList.remove('locked');
       } else {
         lockedString = STANDARD_STRINGS.find((s) => s.midi === midi) || null;
         if (lockedString) {
           modeBadge.textContent = 'Doel: ' + lockedString.label;
-          modeBadge.classList.add('locked');
+          modePill.classList.add('locked');
         }
       }
       updateStringButtons(null);
@@ -280,9 +271,7 @@
       if (audioContext && audioContext.state === 'suspended') {
         try {
           await audioContext.resume();
-        } catch (_) {
-          // Ignore resume errors
-        }
+        } catch (_) {}
       }
       requestWakeLock();
     } else {

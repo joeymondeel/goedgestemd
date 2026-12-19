@@ -1,13 +1,13 @@
 {
   "name": "GoedGestemd",
   "short_name": "GoedGestemd",
-  "description": "Simpele, permanente gitaarstemmer voor op je iPhone",
+  "description": "Simpele gitaarstemmer voor iPhone",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#38302E",
-  "theme_color": "#38302E",
+  "background_color": "#CCDAD1",
+  "theme_color": "#CCDAD1",
   "icons": [
     {
       "src": "./icon-192.png",

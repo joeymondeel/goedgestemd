@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="GoedGestemd">
-  <meta name="theme-color" content="#38302E">
+  <meta name="theme-color" content="#CCDAD1">
   <title>GoedGestemd</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
@@ -19,69 +19,61 @@
   <main class="app">
     <header class="header">
       <h1>GoedGestemd</h1>
-      <span id="modeBadge" class="mode-badge">Automatisch</span>
+      <div id="modePill" class="mode-indicator">
+        <span class="mode-dot" aria-hidden="true"></span>
+        <span id="modeBadge">Automatisch</span>
+      </div>
     </header>
 
-    <section class="tuner-card" aria-live="polite">
+    <section class="tuner" aria-live="polite">
+      <div id="statusText" class="status-pill">Tik op Start om te stemmen</div>
+
       <div class="note-display">
-        <span id="noteName" class="note-name">—</span>
-        <span id="noteOctave" class="note-octave"></span>
-      </div>
-
-      <div id="statusText" class="status-text">Tik op Start om te stemmen</div>
-
-      <div class="meter" aria-label="Stemmeter">
-        <div class="meter-labels">
-          <span>-50</span>
-          <span>0</span>
-          <span>+50</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-sweetspot"></div>
-          <div class="meter-center-line"></div>
-          <div id="meterNeedle" class="meter-needle"></div>
-        </div>
+        <span id="noteName" class="note-name">—</span><span id="noteOctave" class="note-octave"></span>
       </div>
 
       <div class="readout-row">
-        <span id="freqText" class="readout-item">— Hz</span>
-        <span id="centsText" class="readout-item">— ct</span>
+        <span id="freqText">— Hz</span>
+        <span class="readout-sep" aria-hidden="true"></span>
+        <span id="centsText">— ct</span>
+      </div>
+
+      <div class="meter" aria-label="Stemmeter">
+        <div class="meter-track">
+          <div class="meter-axis"></div>
+          <div class="meter-ticks" aria-hidden="true">
+            <span class="tick tall"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick center"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick"></span>
+            <span class="tick tall"></span>
+          </div>
+          <div id="meterNeedle" class="meter-needle"></div>
+        </div>
+        <div class="meter-labels">
+          <span>-50</span>
+          <span class="zero">0</span>
+          <span>+50</span>
+        </div>
       </div>
     </section>
-
-    <section class="strings-section" aria-label="Standaard snaren">
-      <div class="strings-hint">Tik op een snaar om vast te zetten (of nogmaals voor auto)</div>
-      <div id="stringsGrid" class="strings-grid">
-        <button type="button" class="string-btn" data-midi="40">
-          <span class="string-num">6</span>
-          <span class="string-note">E2</span>
-        </button>
-        <button type="button" class="string-btn" data-midi="45">
-          <span class="string-num">5</span>
-          <span class="string-note">A2</span>
-        </button>
-        <button type="button" class="string-btn" data-midi="50">
-          <span class="string-num">4</span>
-          <span class="string-note">D3</span>
-        </button>
-        <button type="button" class="string-btn" data-midi="55">
-          <span class="string-num">3</span>
-          <span class="string-note">G3</span>
-        </button>
-        <button type="button" class="string-btn" data-midi="59">
-          <span class="string-num">2</span>
-          <span class="string-note">B3</span>
-        </button>
-        <button type="button" class="string-btn" data-midi="64">
-          <span class="string-num">1</span>
-          <span class="string-note">E4</span>
-        </button>
-      </div>
-    </section>
-
-    <div id="errorBox" class="error-box" hidden></div>
 
     <footer class="controls">
+      <nav id="stringsGrid" class="strings-grid" aria-label="Snaren kiezen">
+        <button type="button" class="string-btn" data-midi="40" aria-pressed="false">6 E2</button>
+        <button type="button" class="string-btn" data-midi="45" aria-pressed="false">5 A2</button>
+        <button type="button" class="string-btn" data-midi="50" aria-pressed="false">4 D3</button>
+        <button type="button" class="string-btn" data-midi="55" aria-pressed="false">3 G3</button>
+        <button type="button" class="string-btn" data-midi="59" aria-pressed="false">2 B3</button>
+        <button type="button" class="string-btn" data-midi="64" aria-pressed="false">1 E4</button>
+      </nav>
+
+      <div id="errorBox" class="error-box" hidden></div>
+
       <button id="toggleBtn" type="button" class="primary-btn">Start stemmen</button>
     </footer>
   </main>
