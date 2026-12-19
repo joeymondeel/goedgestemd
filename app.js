@@ -63,8 +63,13 @@
       btn.setAttribute('aria-label', 'Stijl: ' + theme.label);
       btn.style.backgroundColor = theme.swatch;
       btn.addEventListener('click', () => {
+        const previousId = themeApi.getActiveId();
         const applied = themeApi.apply(theme.id);
         syncPressed(applied);
+        // Reload when switching themes while idle so iOS Safari repaints top/bottom chrome
+        if (!isListening && applied !== previousId) {
+          window.location.reload();
+        }
       });
       themeSwitcher.appendChild(btn);
     });
