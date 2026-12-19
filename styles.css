@@ -44,6 +44,24 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Soft top scrim so white iOS status bar text stays legible on light themes */
+html:not([data-theme="nacht"]) body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(env(safe-area-inset-top) + 18px);
+  background: linear-gradient(
+    to bottom,
+    rgba(56, 48, 46, 0.24) 0%,
+    rgba(56, 48, 46, 0.08) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
 /* Subtle floating background driven by active theme tokens */
 .bg-decor {
   position: fixed;
